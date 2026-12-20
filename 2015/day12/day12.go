@@ -2,6 +2,7 @@ package main
 
 import (
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -33,5 +34,37 @@ func part1(input string) int {
 }
 
 func part2(input string) int {
-	return 0
+	var data any
+	err := json.Unmarshal([]byte(input), &data)
+	if err != nil {
+		return 0
+	}
+	return sumNode(data)
+}
+
+func sumNode(node any) int {
+	switch v := node.(type) {
+	case (float64):
+		return int(v)
+	case []any:
+		total := 0
+		for _, v := range v {
+			total += sumNode(v)
+		}
+		return total
+	case map[string]any:
+		for _, val := range v {
+			if s, ok := val.(string); ok && s == "red" {
+				return 0
+			}
+		}
+		total := 0
+		for _, val := range v {
+			total += sumNode(val)
+		}
+		return total
+
+	default:
+		return 0
+	}
 }
